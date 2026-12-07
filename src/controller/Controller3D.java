@@ -18,6 +18,9 @@ public class Controller3D {
 
     private Solid arrow;
     private Solid axisX, axisY, axisZ;
+    private Solid pyramid;
+    private Solid cylinder;
+    private Solid sphere;
 
     private Camera camera;
     private Mat4 proj;
@@ -53,10 +56,19 @@ public class Controller3D {
 
         // Solids
         arrow = new Arrow();
+
         axisX = new AxisX();
         axisY = new AxisY();
         axisZ = new AxisZ();
 
+        pyramid = new Pyramid();
+        pyramid.setModel(new Mat4Transl(0.5, 0, 0));
+
+        cylinder = new Cylinder();
+        cylinder.setModel(new Mat4Transl(-0.5, 0, 0));
+
+        sphere = new Sphere();
+        sphere.setModel(new Mat4Transl(0, 0, 0));
         initListeners();
 
         drawScene();
@@ -84,7 +96,7 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        renderer.render(List.of(axisX, axisY, axisZ, arrow));
+        renderer.render(List.of(axisX, axisY, axisZ, pyramid, cylinder, sphere));
 
 
         panel.repaint();
