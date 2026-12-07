@@ -8,6 +8,7 @@ import view.Panel;
 
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.List;
 
 public class Controller3D {
     private final Panel panel;
@@ -16,6 +17,7 @@ public class Controller3D {
     private WireRenderer renderer;
 
     private Solid arrow;
+    private Solid axisX, axisY, axisZ;
 
     private Camera camera;
     private Mat4 proj;
@@ -51,6 +53,9 @@ public class Controller3D {
 
         // Solids
         arrow = new Arrow();
+        axisX = new AxisX();
+        axisY = new AxisY();
+        axisZ = new AxisZ();
 
         initListeners();
 
@@ -79,7 +84,8 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        renderer.render(arrow);
+        renderer.render(List.of(axisX, axisY, axisZ, arrow));
+
 
         panel.repaint();
     }

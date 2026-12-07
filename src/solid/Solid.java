@@ -14,6 +14,8 @@ public abstract class Solid {
 
     protected Mat4 model = new Mat4Identity();
 
+    protected int color = 0xff97ca;
+
     public List<Point3D> getVb() {
         return vb;
     }
@@ -32,5 +34,13 @@ public abstract class Solid {
 
     public void setModel(Mat4 model) {
         this.model = model;
+    }
+
+    public int getColor() {
+        return color;
+    }
+
+    public void setColor(int color) {
+        this.color = color;
     }
 }
