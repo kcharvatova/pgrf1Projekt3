@@ -16,11 +16,10 @@ public class Controller3D {
 
     private WireRenderer renderer;
 
-    private Solid arrow;
     private Solid axisX, axisY, axisZ;
-    private Solid pyramid;
-    private Solid cylinder;
-    private Solid sphere;
+    private Solid pyramid, cylinder, sphere;
+
+    private Solid activeSolid = null;
 
     private Camera camera;
     private Mat4 proj;
@@ -55,20 +54,19 @@ public class Controller3D {
         renderer.setProj(proj);
 
         // Solids
-        arrow = new Arrow();
 
         axisX = new AxisX();
         axisY = new AxisY();
         axisZ = new AxisZ();
 
         pyramid = new Pyramid();
-        pyramid.setModel(new Mat4Transl(0.5, 0, 0));
-
         cylinder = new Cylinder();
-        cylinder.setModel(new Mat4Transl(-0.5, 0, 0));
-
         sphere = new Sphere();
-        sphere.setModel(new Mat4Transl(0, 0, 0));
+
+        pyramid.setTranslation(0.5, 0, 0);
+        cylinder.setTranslation(-0.5, 0, 0);
+        sphere.setTranslation(0, 0, 0);
+
         initListeners();
 
         drawScene();
@@ -78,9 +76,50 @@ public class Controller3D {
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if(e.getKeyCode() == KeyEvent.VK_LEFT) {
-                    angle += 15;
-                    arrow.setModel(new Mat4RotZ(Math.toRadians(angle)));
+                if (e.getKeyCode() == KeyEvent.VK_1){
+                    selectSolid(pyramid);
+                }
+
+                if (e.getKeyCode() == KeyEvent.VK_2){
+                    selectSolid(cylinder);
+                }
+
+                if (e.getKeyCode() == KeyEvent.VK_3){
+                    selectSolid(sphere);
+                }
+
+                if (activeSolid != null) {
+                    if (e.getKeyCode() == KeyEvent.VK_LEFT){
+                        activeSolid.translate(-0.1, 0, 0);
+                    }
+
+                    if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
+                        activeSolid.translate(0.1, 0, 0);
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_UP){
+                        activeSolid.translate(0, 0.1, 0);
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_DOWN){
+                        activeSolid.translate(0, -0.1, 0);
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_PAGE_UP){
+                        activeSolid.translate(0, 0, 0.1);
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_PAGE_DOWN){
+                        activeSolid.translate(0, 0, -0.1);
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_R){
+                        activeSolid.rotate(Math.toRadians(15));
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_F){
+                        activeSolid.rotate(Math.toRadians(-15));
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_P){
+                        activeSolid.scaleBy(1.1);
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_O){
+                        activeSolid.scaleBy(0.9);
+                    }
                 }
 
                 if(e.getKeyCode() == KeyEvent.VK_A) {
@@ -100,5 +139,13 @@ public class Controller3D {
 
 
         panel.repaint();
+    }
+
+    private void selectSolid(Solid solid) {
+        if (activeSolid != null){
+            activeSolid.setActive(false);
+        }
+        activeSolid = solid;
+        activeSolid.setActive(true);
     }
 }
