@@ -6,8 +6,7 @@ import solid.*;
 import transforms.*;
 import view.Panel;
 
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
+import java.awt.event.*;
 import java.util.List;
 
 public class Controller3D {
@@ -25,6 +24,11 @@ public class Controller3D {
     private Mat4 proj;
 
     private double angle = 0;
+
+    //posledni poloha mysi
+    private int lastX, lastY;
+    //perspektivni projekce = true, pravouhla projekce = false;
+    private boolean perspective = true;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -76,6 +80,7 @@ public class Controller3D {
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
+                //vybrani aktivniho telesa klavesami
                 if (e.getKeyCode() == KeyEvent.VK_1){
                     selectSolid(pyramid);
                 }
@@ -88,6 +93,7 @@ public class Controller3D {
                     selectSolid(sphere);
                 }
 
+                //posun, otaceni a zvetseni/zmenseni aktivniho telesa
                 if (activeSolid != null) {
                     if (e.getKeyCode() == KeyEvent.VK_LEFT){
                         activeSolid.translate(-0.1, 0, 0);
@@ -114,19 +120,73 @@ public class Controller3D {
                     if (e.getKeyCode() == KeyEvent.VK_F){
                         activeSolid.rotate(Math.toRadians(-15));
                     }
-                    if (e.getKeyCode() == KeyEvent.VK_P){
+                    if (e.getKeyCode() == KeyEvent.VK_O){
                         activeSolid.scaleBy(1.1);
                     }
-                    if (e.getKeyCode() == KeyEvent.VK_O){
+                    if (e.getKeyCode() == KeyEvent.VK_K){
                         activeSolid.scaleBy(0.9);
                     }
                 }
-
+                // pohyb kamery
+                if (e.getKeyCode() == KeyEvent.VK_W){
+                    camera = camera.forward(0.2);
+                }
+                if (e.getKeyCode() == KeyEvent.VK_S){
+                    camera = camera.backward(0.2);
+                }
                 if(e.getKeyCode() == KeyEvent.VK_A) {
                     camera = camera.left(0.5);
-                    renderer.setView(camera.getViewMatrix());
+                }
+                if (e.getKeyCode() == KeyEvent.VK_D){
+                    camera = camera.right(0.2);
                 }
 
+                //natoceni kamery doprava a doleva
+                if (e.getKeyCode() == KeyEvent.VK_Q){
+                    camera = camera.addAzimuth(Math.toRadians(5));
+                }
+                if (e.getKeyCode() == KeyEvent.VK_E){
+                    camera = camera.addAzimuth(Math.toRadians(-5));
+                }
+
+                //pohyb kamery nahoru a dolu
+                if (e.getKeyCode() == KeyEvent.VK_SHIFT){
+                    camera = camera.up(0.2);
+                }
+                if (e.getKeyCode() == KeyEvent.VK_CONTROL){
+                    camera = camera.down(0.2);
+                }
+
+                if (e.getKeyCode() == KeyEvent.VK_P){
+                    perspective = !perspective;
+                    updateProjection();
+                }
+
+                renderer.setView(camera.getViewMatrix());
+                drawScene();
+            }
+        });
+
+        panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                lastX = e.getX();
+                lastY = e.getY();
+            }
+        });
+
+        panel.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int dx = e.getX() - lastX;
+                int dy = e.getY() - lastY;
+                lastX = e.getX();
+                lastY = e.getY();
+
+                camera = camera.addAzimuth(dx * Math.toRadians(0.2));
+                camera = camera.addZenith(dy * Math.toRadians(0.2));
+
+                renderer.setView(camera.getViewMatrix());
                 drawScene();
             }
         });
@@ -147,5 +207,17 @@ public class Controller3D {
         }
         activeSolid = solid;
         activeSolid.setActive(true);
+    }
+
+    private void updateProjection() {
+        double width = panel.getRaster().getWidth();
+        double height = panel.getRaster().getHeight();
+        if (perspective) {
+            proj = new Mat4PerspRH(Math.toRadians(90), height / width, 0.1, 100);
+        }
+        else {
+            proj = new Mat4OrthoRH(6, 6 * height / width, 0.1, 100);
+        }
+        renderer.setProj(proj);
     }
 }
