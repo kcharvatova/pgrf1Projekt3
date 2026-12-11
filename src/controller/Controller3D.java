@@ -6,6 +6,7 @@ import solid.*;
 import transforms.*;
 import view.Panel;
 
+import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
 
@@ -17,13 +18,12 @@ public class Controller3D {
 
     private Solid axisX, axisY, axisZ;
     private Solid pyramid, cylinder, sphere;
+    private Solid ferguson, bezier, coons;
 
     private Solid activeSolid = null;
 
     private Camera camera;
     private Mat4 proj;
-
-    private double angle = 0;
 
     //posledni poloha mysi
     private int lastX, lastY;
@@ -71,6 +71,14 @@ public class Controller3D {
         cylinder.setTranslation(-0.5, 0, 0);
         sphere.setTranslation(0, 0, 0);
 
+        ferguson = new Curve(Cubic.FERGUSON);
+        bezier = new Curve(Cubic.BEZIER);
+        coons = new Curve(Cubic.COONS);
+
+        ferguson.setTranslation(0.3, 0.5, 0);
+        bezier.setTranslation(1, 0.5, 0.3);
+        coons.setTranslation(-0.6, 0.7, 0);
+
         initListeners();
 
         drawScene();
@@ -93,12 +101,23 @@ public class Controller3D {
                     selectSolid(sphere);
                 }
 
-                //posun, otaceni a zvetseni/zmenseni aktivniho telesa
+                if (e.getKeyCode() == KeyEvent.VK_4){
+                    selectSolid(ferguson);
+                }
+
+                if (e.getKeyCode() == KeyEvent.VK_5){
+                    selectSolid(bezier);
+                }
+
+                if (e.getKeyCode() == KeyEvent.VK_6){
+                    selectSolid(coons);
+                }
+
+                //posun aktivniho telesa
                 if (activeSolid != null) {
                     if (e.getKeyCode() == KeyEvent.VK_LEFT){
                         activeSolid.translate(-0.1, 0, 0);
                     }
-
                     if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
                         activeSolid.translate(0.1, 0, 0);
                     }
@@ -114,12 +133,14 @@ public class Controller3D {
                     if (e.getKeyCode() == KeyEvent.VK_PAGE_DOWN){
                         activeSolid.translate(0, 0, -0.1);
                     }
+                    // rotace aktivniho telesa kolem osy z
                     if (e.getKeyCode() == KeyEvent.VK_R){
                         activeSolid.rotate(Math.toRadians(15));
                     }
                     if (e.getKeyCode() == KeyEvent.VK_F){
                         activeSolid.rotate(Math.toRadians(-15));
                     }
+                    // zmena meritka aktivniho telesa
                     if (e.getKeyCode() == KeyEvent.VK_O){
                         activeSolid.scaleBy(1.1);
                     }
@@ -156,7 +177,7 @@ public class Controller3D {
                 if (e.getKeyCode() == KeyEvent.VK_CONTROL){
                     camera = camera.down(0.2);
                 }
-
+                // zmena perspektivy
                 if (e.getKeyCode() == KeyEvent.VK_P){
                     perspective = !perspective;
                     updateProjection();
@@ -195,7 +216,7 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        renderer.render(List.of(axisX, axisY, axisZ, pyramid, cylinder, sphere));
+        renderer.render(List.of(axisX, axisY, axisZ, pyramid, cylinder, sphere, bezier, coons, ferguson));
 
 
         panel.repaint();

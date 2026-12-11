@@ -1,24 +1,24 @@
 package solid;
 
 import transforms.Point3D;
+import transforms.Mat4;
+import transforms.Cubic;
 
 public class Curve extends Solid{
 
-    public Curve(){
-        int n= 10;
-        int periods = 3;
-        double amplitude = 0.5;
-        for(int i = 0; i < n ; i++) {
-            double t = i / (double) n;
-            double x = t;
-            double y = t;
-            double z = amplitude * Math.sin(2*Math.PI * periods * t);
-
-            vb.add(new Point3D(x, y, z));
+    public Curve(Mat4 baseMat){
+        Cubic cubic = new Cubic(baseMat,
+                new Point3D(0, 0, 0),
+                new Point3D(0.5, 0, 1),
+                new Point3D(1, 0, 1),
+                new Point3D(1.5, 0, 0));
+        int n = 30;
+        for (int i = 0; i <= n; i++){
+            vb.add(cubic.compute((double) i / n));
+        }
+        for (int i = 0; i < n; i++){
+            addIndices(i, i + 1);
         }
 
-        for (int i = 0; i < vb.size() - 1 ; i++){
-            addIndices(i, i+1);
-        }
     }
 }
