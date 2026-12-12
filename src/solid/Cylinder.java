@@ -5,7 +5,9 @@ import transforms.Point3D;
 public class Cylinder extends Solid{
 
     public Cylinder() {
+        // pocet stran vepsanych do kruznice
         int n = 13;
+        // polomer podstavy
         double r = 0.5;
 
         //spodni podstava, vrcholy v0 az v(n-1), z =0

@@ -9,7 +9,7 @@ import model.Point2D;
 
 import java.util.ArrayList;
 import java.util.List;
-
+// prevadi 3D telesa na 2D usecky
 public class WireRenderer {
     private int width, height;
 
@@ -70,7 +70,7 @@ public class WireRenderer {
         if (!isInside(pA) || !isInside(pB)) {
             return;
         }
-        // dehomogenizace
+
         Point2D a = transformToWindow(pA);
         Point2D b = transformToWindow(pB);
 
@@ -80,6 +80,7 @@ public class WireRenderer {
     private Point2D transformToWindow(Point3D p){
         //vynasobi vsechna cisla 1/w a pak odhodi w
         Vec3D v = p.mul(1 / p.getW()).ignoreW();
+        // prevede souradnice do okna
         int x = (int) Math.round((v.getX() + 1) * (width - 1) / 2.0);
         int y = (int) Math.round((1 - v.getY()) * (height - 1) / 2.0);
         return new Point2D(x, y);

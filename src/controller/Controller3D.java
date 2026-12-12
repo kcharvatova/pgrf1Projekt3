@@ -18,14 +18,14 @@ public class Controller3D {
 
     private Solid axisX, axisY, axisZ;
     private Solid pyramid, cylinder, sphere;
-    private Solid ferguson, bezier, coons;
+    private Solid ferguson, bezier, coons, sineCurve;
 
     private Solid activeSolid = null;
 
     private Camera camera;
     private Mat4 proj;
 
-    //posledni poloha mysi
+    //posledni poloha mysi (pocita se z ni posun pri rozhlizeni)
     private int lastX, lastY;
     //perspektivni projekce = true, pravouhla projekce = false;
     private boolean perspective = true;
@@ -59,10 +59,12 @@ public class Controller3D {
 
         // Solids
 
+        //osy
         axisX = new AxisX();
         axisY = new AxisY();
         axisZ = new AxisZ();
 
+        // telesa
         pyramid = new Pyramid();
         cylinder = new Cylinder();
         sphere = new Sphere();
@@ -71,13 +73,16 @@ public class Controller3D {
         cylinder.setTranslation(-0.5, 0, 0);
         sphere.setTranslation(0, 0, 0);
 
+        // krivky
         ferguson = new Curve(Cubic.FERGUSON);
         bezier = new Curve(Cubic.BEZIER);
         coons = new Curve(Cubic.COONS);
+        sineCurve = new SineCurve();
 
         ferguson.setTranslation(0.3, 0.5, 0);
         bezier.setTranslation(1, 0.5, 0.3);
         coons.setTranslation(-0.6, 0.7, 0);
+        sineCurve.setTranslation(0.4, -0.3, 0.9);
 
         initListeners();
 
@@ -115,6 +120,7 @@ public class Controller3D {
 
                 //posun aktivniho telesa
                 if (activeSolid != null) {
+                    // posunuti aktivniho telesa
                     if (e.getKeyCode() == KeyEvent.VK_LEFT){
                         activeSolid.translate(-0.1, 0, 0);
                     }
@@ -177,12 +183,12 @@ public class Controller3D {
                 if (e.getKeyCode() == KeyEvent.VK_CONTROL){
                     camera = camera.down(0.2);
                 }
-                // zmena perspektivy
+                // zmena projekce
                 if (e.getKeyCode() == KeyEvent.VK_P){
                     perspective = !perspective;
                     updateProjection();
                 }
-
+                // camera je nemenna
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
             }
@@ -191,6 +197,7 @@ public class Controller3D {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
+                // odkud se zacalo tahnout
                 lastX = e.getX();
                 lastY = e.getY();
             }
@@ -199,6 +206,7 @@ public class Controller3D {
         panel.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseDragged(MouseEvent e) {
+                // posun mysi od minule polohy v pixelech
                 int dx = e.getX() - lastX;
                 int dy = e.getY() - lastY;
                 lastX = e.getX();
@@ -207,6 +215,7 @@ public class Controller3D {
                 camera = camera.addAzimuth(dx * Math.toRadians(0.2));
                 camera = camera.addZenith(dy * Math.toRadians(0.2));
 
+                // camera je nemenna
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
             }
@@ -215,13 +224,10 @@ public class Controller3D {
 
     private void drawScene() {
         panel.getRaster().clear();
-
-        renderer.render(List.of(axisX, axisY, axisZ, pyramid, cylinder, sphere, bezier, coons, ferguson));
-
-
+        renderer.render(List.of(axisX, axisY, axisZ, pyramid, cylinder, sphere, bezier, coons, ferguson, sineCurve));
         panel.repaint();
     }
-
+    // oznacni teleso jako aktivni a predchozi aktivni odznaci
     private void selectSolid(Solid solid) {
         if (activeSolid != null){
             activeSolid.setActive(false);
@@ -230,13 +236,16 @@ public class Controller3D {
         activeSolid.setActive(true);
     }
 
+    // vytvori novou projekcni matici a preda ji rendereru
     private void updateProjection() {
         double width = panel.getRaster().getWidth();
         double height = panel.getRaster().getHeight();
         if (perspective) {
+            // perspektivni
             proj = new Mat4PerspRH(Math.toRadians(90), height / width, 0.1, 100);
         }
         else {
+            // pravouhla
             proj = new Mat4OrthoRH(6, 6 * height / width, 0.1, 100);
         }
         renderer.setProj(proj);
